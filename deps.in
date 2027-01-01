@@ -1,0 +1,13 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+fasteners==0.20
+httplib2==0.32.1
+idna==3.22
+oauthlib==4.0.1
+pexpect==4.9.0
+ptyprocess==0.7.0
+pyparsing==3.3.4
+pysocks==1.7.1
+requests==2.34.2
+requests-oauthlib==2.0.0
+urllib3==2.8.1

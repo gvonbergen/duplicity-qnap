@@ -1,0 +1,80 @@
+name: Build Duplicity QPKG
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qpkg
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.select.outputs.version }}
+      tag: ${{ steps.select.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat VERSION); r=$(cat REVISION)
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            new=$(python3 upstream.py latest)
+            if [[ $new != "$v" ]]; then v=$new; r=1; fi
+          fi
+          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $r =~ ^[0-9]+$ ]] || exit 1
+          tag=v$v-r$r
+          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+            tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+            if grep -Fxq "$tag" <<<"$tags"; then exit 0; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+  build:
+    needs: discover
+    if: needs.discover.outputs.tag != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - run: ./build.sh '${{ needs.discover.outputs.version }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate
+          path: dist/${{ needs.discover.outputs.tag }}/
+          if-no-files-found: error
+          retention-days: 1
+  draft:
+    needs: [discover, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: candidate
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.discover.outputs.tag }}
+          VERSION: ${{ needs.discover.outputs.version }}
+        run: |
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<<"$tags"; then echo 'Existing release left unchanged'; exit 0; fi
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "Duplicity $VERSION for QNAP ($TAG)" \
+            --notes "Unsigned x86_64 candidate. Review redistribution notices, source availability and real NAS compatibility before publishing. Built from $GITHUB_SHA. https://pypi.org/project/duplicity/$VERSION/" \
+            "Duplicity_${VERSION}_x86_64.qpkg" SHA256SUMS wheels.lock
