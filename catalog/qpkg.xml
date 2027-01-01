@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugins>
-  <cachechk>20270101120000</cachechk>
+  <cachechk>20270101121700</cachechk>
   <item>
     <name>Duplicity</name><internalName>Duplicity</internalName>
     <category>Backup/Sync</category><type>Backup/Sync</type>
@@ -11,6 +11,6 @@
     <icon80>https://raw.githubusercontent.com/gvonbergen/duplicity-qnap/main/pkg/icons/Duplicity_80.gif</icon80>
     <snapshot>https://raw.githubusercontent.com/gvonbergen/duplicity-qnap/main/catalog/preview.png</snapshot>
     <publishedDate>2027/01/01</publishedDate><version>3.2.2</version>
-    <platform><platformID>HS-251</platformID><location>https://github.com/gvonbergen/duplicity-qnap/releases/download/v3.2.2-r3/Duplicity_3.2.2_x86_64.qpkg</location></platform>
+    <platform><platformID>HS-251</platformID><location>https://github.com/gvonbergen/duplicity-qnap/releases/download/v3.2.2-r4/Duplicity_3.2.2_x86_64.qpkg</location></platform>
   </item>
 </plugins>
