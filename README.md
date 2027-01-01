@@ -2,7 +2,11 @@
 
 **[Download the latest QPKG](https://github.com/gvonbergen/duplicity-qnap/releases/latest)** · [All releases and corresponding sources](https://github.com/gvonbergen/duplicity-qnap/releases)
 
-Community packaging for [Duplicity](https://duplicity.gitlab.io/) on x86-64 QNAP NAS devices. Native command line, no Docker or Entware on the NAS. **Experimental, unsigned, not affiliated with QNAP.** No web interface. Never disable signature checks to install a build.
+**Intended specifically for my QNAP HS-251 (Intel Celeron J1800, x86-64), running QTS 4.3.6 build 20240619.** Other models and firmware versions are unverified.
+
+![Duplicity command-line backups for QNAP HS-251](catalog/preview.png)
+
+Community packaging for [Duplicity](https://duplicity.gitlab.io/). Native command line, no Docker or Entware on the NAS. **Experimental, unsigned, not affiliated with QNAP.** No web interface. Never disable signature checks to install a build.
 
 ## Build from a fresh clone
 
