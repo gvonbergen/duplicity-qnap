@@ -34,6 +34,11 @@ tar xzf work/python.tgz -C "$p"
 stdlib="$p/python/lib/python3.11"
 rm -rf "$stdlib/ensurepip" "$stdlib/site-packages"
 rm -f "$stdlib"/lib-dynload/_dbm.*.so "$p"/python/bin/pip*
+# The standalone interpreter embeds Python. No supported extension needs libpython.
+lib="$p/python/lib"
+rm -rf "$lib"/libpython*.so* "$lib"/libtcl* "$lib"/tcl* "$lib"/tk* "$lib"/itcl* "$lib"/thread* \
+  "$p/python/include" "$lib/pkgconfig" "$p"/python/bin/{idle*,*-config,2to3*} \
+  "$stdlib"/{idlelib,tkinter,turtledemo,turtle.py,lib2to3,lib-dynload/_tkinter*.so}
 cp -R notices "$p/"
 cp NOTICES.md LICENSE "$p/"
 uv pip install --target "$p/site" --python-platform x86_64-manylinux_2_17 --python-version 3.11 --only-binary :all: --no-deps --require-hashes -r deps.lock -r work/engine.lock

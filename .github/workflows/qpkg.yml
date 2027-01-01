@@ -108,7 +108,7 @@ jobs:
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Duplicity $VERSION for QNAP ($TAG)" \
-              --notes "Community x86_64 QPKG, unsigned. Download the .qpkg directly. Automated encrypted restore tests passed in Linux containers; this is not a QTS certification. Verify checksums and test a restore before migration. Corresponding sources and notices: sources.tar.gz. Built from $GITHUB_SHA. https://pypi.org/project/duplicity/$VERSION/" \
+              --notes "Intended specifically for the QNAP HS-251 (Intel Celeron J1800, QTS 4.3.6). Other models unverified. Community x86_64 QPKG, unsigned. Download the .qpkg directly. Automated encrypted restore tests passed in Linux containers; this is not a QTS certification. Verify checksums and test a restore before migration. Corresponding sources and notices: sources.tar.gz. Built from $GITHUB_SHA. https://pypi.org/project/duplicity/$VERSION/" \
               "Duplicity_${VERSION}_x86_64.qpkg" SHA256SUMS wheels.lock sources.tar.gz
           fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | \"### [Release $TAG](\(.html_url))\", (.assets[] | \"- [\(.name)](\(.browser_download_url))\")" >> "$GITHUB_STEP_SUMMARY"
