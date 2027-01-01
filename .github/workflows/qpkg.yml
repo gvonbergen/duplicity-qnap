@@ -57,28 +57,36 @@ jobs:
           archive: false
           path: dist/${{ needs.discover.outputs.tag }}/Duplicity_${{ needs.discover.outputs.version }}_x86_64.qpkg
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
       - id: checksums
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           archive: false
           path: dist/${{ needs.discover.outputs.tag }}/SHA256SUMS
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
       - id: lock
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           archive: false
           path: dist/${{ needs.discover.outputs.tag }}/wheels.lock
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
+      - id: sources
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: false
+          path: dist/${{ needs.discover.outputs.tag }}/sources.tar.gz
+          if-no-files-found: error
+          retention-days: 30
       - name: Link this build
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
-          ### Tested build (signed-in downloads, expires after one day)
+          [Corresponding sources](${{ steps.sources.outputs.artifact-url }})
+          ### Tested build (signed-in downloads, expires after 30 days)
           [Download Duplicity ${{ needs.discover.outputs.version }} x86_64 QPKG](${{ steps.package.outputs.artifact-url }}) · [SHA256SUMS](${{ steps.checksums.outputs.artifact-url }}) · [Wheel hashes](${{ steps.lock.outputs.artifact-url }})
           EOF
-  draft:
+  publish:
     needs: [discover, build]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -98,9 +106,9 @@ jobs:
           if grep -Fxq "$TAG" <<<"$tags"; then
             echo 'Existing release left unchanged; its files may differ from this run.' >> "$GITHUB_STEP_SUMMARY"
           else
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Duplicity $VERSION for QNAP ($TAG)" \
-              --notes "Unsigned x86_64 candidate. Review redistribution notices, source availability and real NAS compatibility before publishing. Built from $GITHUB_SHA. https://pypi.org/project/duplicity/$VERSION/" \
-              "Duplicity_${VERSION}_x86_64.qpkg" SHA256SUMS wheels.lock
+              --notes "Community x86_64 QPKG, unsigned. Download the .qpkg directly. Automated encrypted restore tests passed in Linux containers; this is not a QTS certification. Verify checksums and test a restore before migration. Corresponding sources and notices: sources.tar.gz. Built from $GITHUB_SHA. https://pypi.org/project/duplicity/$VERSION/" \
+              "Duplicity_${VERSION}_x86_64.qpkg" SHA256SUMS wheels.lock sources.tar.gz
           fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | \"### [Release $TAG](\(.html_url))\", (.assets[] | \"- [\(.name)](\(.browser_download_url))\")" >> "$GITHUB_STEP_SUMMARY"

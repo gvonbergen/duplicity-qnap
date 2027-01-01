@@ -31,9 +31,15 @@ if [[ ! -f work/python.tgz ]]; then
 fi
 echo 'd873f435e58d396a18858d4f52a335f1abe8cea385cb9d411ec511f958249d54  work/python.tgz' | shasum -a 256 -c -
 tar xzf work/python.tgz -C "$p"
+stdlib="$p/python/lib/python3.11"
+rm -rf "$stdlib/ensurepip" "$stdlib/site-packages"
+rm -f "$stdlib"/lib-dynload/_dbm.*.so "$p"/python/bin/pip*
+cp -R notices "$p/"
+cp NOTICES.md LICENSE "$p/"
 uv pip install --target "$p/site" --python-platform x86_64-manylinux_2_17 --python-version 3.11 --only-binary :all: --no-deps --require-hashes -r deps.lock -r work/engine.lock
 # Avoid embedding host paths in generated entry points.
 for f in "$p"/site/bin/*; do sed '1s|^#!.*python.*|#!/usr/bin/env python3|' "$f" > work/script; cat work/script > "$f"; done
+python3 sources.py "$v"
 docker build -q -t duplicity-qdk .
 docker run --rm --network none -v "$PWD/work/pkg:/work" -w /work duplicity-qdk --build-arch x86_64 --gzip
 pkg=Duplicity_${v}_x86_64.qpkg
@@ -41,6 +47,6 @@ python3 extract.py "work/pkg/build/$pkg" > work/data.gz
 docker build -q --platform linux/amd64 -t duplicity-test - < Test.Dockerfile
 docker run --rm --platform linux/amd64 --network none -v "$PWD/work/data.gz:/data.gz:ro" -v "$PWD/test.sh:/test.sh:ro" duplicity-test bash /test.sh "$v"
 mkdir -p "dist/$tag"
-cp "work/pkg/build/$pkg" "dist/$tag/"
+cp work/sources.tar.gz "work/pkg/build/$pkg" "dist/$tag/"
 cat deps.lock work/engine.lock > "dist/$tag/wheels.lock"
-(cd "dist/$tag" && shasum -a 256 "$pkg" wheels.lock > SHA256SUMS)
+(cd "dist/$tag" && shasum -a 256 "$pkg" wheels.lock sources.tar.gz > SHA256SUMS)

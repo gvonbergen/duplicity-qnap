@@ -1,10 +1,12 @@
 # duplicity-qnap
 
+**[Download the latest QPKG](https://github.com/gvonbergen/duplicity-qnap/releases/latest)** · [All releases and corresponding sources](https://github.com/gvonbergen/duplicity-qnap/releases)
+
 Community packaging for [Duplicity](https://duplicity.gitlab.io/) on x86-64 QNAP NAS devices. Native command line, no Docker or Entware on the NAS. **Experimental, unsigned, not affiliated with QNAP.** No web interface. Never disable signature checks to install a build.
 
 ## Build from a fresh clone
 
-Use Bash, Git, Python 3.10+, curl, shasum, uv 0.13.10 and Docker with Linux AMD64 support. On ARM hosts enable AMD64 emulation. Run `./build.sh` from a disposable checkout. Output is in `dist/v3.2.2-r2/` for the initial revision. Verify with `shasum -a 256 -c SHA256SUMS` in that directory. This is a repeatable process, not a bit-identical build: packaging timestamps and Debian build tools vary.
+Use Bash, Git, Python 3.10+, curl, shasum, uv 0.13.10 and Docker with Linux AMD64 support. On ARM hosts enable AMD64 emulation. Run `./build.sh` from a disposable checkout. Output is in `dist/v3.2.2-r3/` for the initial revision. Verify with `shasum -a 256 -c SHA256SUMS` in that directory. This is a repeatable process, not a bit-identical build: packaging timestamps and Debian build tools vary.
 
 ## Install and test
 
@@ -16,9 +18,9 @@ The prototype ran on an HS-251 with QTS 4.3.6, not every firmware. Host GnuPG, r
 
 Every six hours GitHub Actions checks the latest stable PyPI version. A new compatible three-part version gets a new wheel hash from PyPI and revision 1. A missing compatible wheel or failed test blocks release. Pushes to main and manual runs build the checked-in version. Tests run against the extracted package in an offline AMD64 container: PATH conflict and lifecycle, encrypted full/incremental backups, two historical restores and file comparisons with both symmetric and public-key encryption. This is not a firmware or installer test.
 
-Successful builds generate a **draft** GitHub release with SHA-256 checksums and wheel hashes. Download the raw `.qpkg`, `SHA256SUMS` and `wheels.lock` separately from the run summary or Artifacts list while signed in (one day). No ZIP extraction is needed. Draft release links require repository write access. Rebuilds never replace existing release files; use checksums from the same run. Only the draft job has write permission. No NAS credentials or automatic deployment. Scheduled workflows may stop after 60 days of inactivity in public repositories.
+Successful new tags are automatically published with SHA-256 checksums, wheel hashes and corresponding sources. Changes to the reviewed Duplicity COPYING text, librsync hash or native file inventory block publication. These mechanical checks are not a legal opinion or a security audit. Download the raw `.qpkg`, `SHA256SUMS` and `wheels.lock` separately from the run summary or Artifacts list while signed in (30 days). No ZIP extraction is needed. Rebuilds never replace existing release files; use checksums from the same run. Only the publish job has write permission. No NAS credentials or automatic deployment. Scheduled workflows may stop after 60 days of inactivity in public repositories.
 
-Before publishing: review upstream changes, bundled licenses and corresponding sources, test on hardware and verify restoration. Promote the tested version by updating `VERSION`, `REVISION` and `duplicity.lock` (`python3 upstream.py "$(cat VERSION)" > duplicity.lock`, compare to candidate). Increment only `REVISION` for packaging changes; existing release tags are never overwritten. Update `deps.in` and regenerate with `python3 upstream.py deps > deps.lock` for reviewed dependency changes. Unsupported cloud backends are not installed automatically.
+Before production use, review upstream changes, test on hardware and verify restoration. To refresh the checked-in baseline, promote the tested version by updating `VERSION`, `REVISION` and `duplicity.lock` (`python3 upstream.py "$(cat VERSION)" > duplicity.lock`, compare to candidate). Increment only `REVISION` for packaging changes; existing release tags are never overwritten. Update `deps.in` and regenerate with `python3 upstream.py deps > deps.lock` for reviewed dependency changes. Unsupported cloud backends are not installed automatically.
 
 ## Licensing
 
